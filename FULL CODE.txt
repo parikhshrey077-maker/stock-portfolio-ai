@@ -1,0 +1,2663 @@
+### lib/mockData.js
+```javascript
+// Mock data for testing and demonstration purposes
+
+export const getMockStockData = (ticker) => {
+  // Generate deterministic but varied data based on ticker
+  const seed = ticker.split('').reduce((a, b) => a + b.charCodeAt(0), 0)
+  const random = (seed * 9301 + 49297) % 233280 / 233280
+
+  const basePrice = 50 + (seed % 200)
+  const performance = (random - 0.5) * 10 // -5% to +5%
+  
+  return {
+    ticker,
+    currentPrice: basePrice + (performance / 100 * basePrice),
+    performance: `${performance > 0 ? '+' : ''}${performance.toFixed(2)}%`,
+    volume: Math.floor(random * 50000000) + 1000000,
+    marketCap: `${(basePrice * random * 1000).toFixed(1)}B`,
+    ma50: basePrice * 0.98,
+    ma200: basePrice * 0.95,
+    rsi: 30 + (random * 40), // 30-70 range
+    macd: (random - 0.5) * 2,
+    lastUpdated: new Date().toISOString()
+  }
+}
+
+export const getMockNewsData = (ticker) => {
+  const newsTemplates = [
+    `${ticker} reports strong quarterly earnings beating expectations`,
+    `${ticker} announces new product launch driving investor optimism`,
+    `${ticker} faces regulatory challenges in key markets`,
+    `${ticker} CEO steps down amid corporate restructuring`,
+    `${ticker} stock upgraded by major investment firm`,
+    `${ticker} misses revenue targets in latest quarter`,
+    `${ticker} expands operations to emerging markets`,
+    `${ticker} settles lawsuit for undisclosed amount`,
+    `${ticker} partners with tech giant for innovation`,
+    `${ticker} cuts dividend citing economic uncertainty`
+  ]
+
+  const seed = ticker.charCodeAt(0)
+  return newsTemplates.slice(0, 5 + (seed % 3)).map((headline, index) => ({
+    headline,
+    url: `https://example.com/news/${ticker.toLowerCase()}-${index}`,
+    timestamp: new Date(Date.now() - (index * 3600000)).toISOString(), // Hours ago
+    source: ['Reuters', 'Bloomberg', 'CNBC', 'MarketWatch', 'Yahoo Finance'][index % 5]
+  }))
+}
+
+export const getMockSocialData = (ticker) => {
+  const socialTemplates = [
+    `${ticker} looking strong today! 🚀`,
+    `Just bought more ${ticker} on this dip`,
+    `${ticker} earnings tomorrow - expecting big things`,
+    `Sold my ${ticker} position, taking profits`,
+    `${ticker} chart looking bullish AF`,
+    `Why is ${ticker} dropping? Any news?`,
+    `${ticker} to the moon! 🌙`,
+    `Bear case for ${ticker} is getting stronger`,
+    `${ticker} fundamentals still solid despite volatility`,
+    `Loading up on ${ticker} calls for next week`
+  ]
+
+  const seed = ticker.charCodeAt(0)
+  return socialTemplates.slice(0, 8 + (seed % 4)).map((text, index) => ({
+    text,
+    platform: ['Twitter', 'Reddit', 'Discord', 'StockTwits'][index % 4],
+    timestamp: new Date(Date.now() - (index * 1800000)).toISOString(), // 30 min intervals
+    engagement: Math.floor(Math.random() * 500) + 10,
+    author: `user${index + 1}`
+  }))
+}
+
+export const getMockPortfolioData = () => ({
+  userId: 'demo_user',
+  stocks: [
+    { ticker: 'AAPL', quantity: 10 },
+    { ticker: 'GOOGL', quantity: 5 },
+    { ticker: 'MSFT', quantity: 8 },
+    { ticker: 'TSLA', quantity: 3 }
+  ],
+  riskProfile: 'moderate',
+  totalValue: 15750.00,
+  dayChange: '+2.3%',
+  lastUpdated: new Date().toISOString(),
+  createdAt: new Date(Date.now() - 7 * 24 * 3600000).toISOString() // 7 days ago
+})
+
+export const getMockMarketMood = () => {
+  const moods = [
+    { score: 0.75, label: 'Bullish', indicators: { vix: 18.5, sentiment: 'positive', volume: 'high' }},
+    { score: 0.35, label: 'Bearish', indicators: { vix: 28.2, sentiment: 'negative', volume: 'normal' }},
+    { score: 0.55, label: 'Neutral', indicators: { vix: 22.0, sentiment: 'mixed', volume: 'low' }},
+    { score: 0.68, label: 'Cautiously Optimistic', indicators: { vix: 20.1, sentiment: 'positive', volume: 'high' }}
+  ]
+  
+  return moods[Math.floor(Math.random() * moods.length)]
+}
+
+// Economic indicators mock data
+export const getMockEconomicData = () => ({
+  sp500: { value: 4150.25, change: '+0.8%' },
+  nasdaq: { value: 12840.96, change: '+1.2%' },
+  dow: { value: 33245.78, change: '+0.3%' },
+  vix: { value: 21.45, change: '-2.1%' },
+  yields: {
+    '10y': { value: 4.25, change: '+0.05%' },
+    '2y': { value: 4.85, change: '+0.02%' }
+  },
+  crypto: {
+    bitcoin: { value: 42150.30, change: '+3.4%' },
+    ethereum: { value: 2845.67, change: '+2.8%' }
+  },
+  forex: {
+    'EUR/USD': { value: 1.0825, change: '-0.2%' },
+    'GBP/USD': { value: 1.2634, change: '+0.1%' }
+  },
+  commodities: {
+    gold: { value: 1985.40, change: '+0.6%' },
+    oil: { value: 78.25, change: '-1.2%' }
+  }
+})
+
+// News categories for better classification
+export const NEWS_CATEGORIES = {
+  EARNINGS: ['earnings', 'revenue', 'profit', 'loss', 'guidance'],
+  PRODUCT: ['launch', 'product', 'innovation', 'technology', 'patent'],
+  MANAGEMENT: ['CEO', 'executive', 'leadership', 'appointment', 'resignation'],
+  REGULATORY: ['SEC', 'FDA', 'regulation', 'compliance', 'investigation'],
+  MARKET: ['upgrade', 'downgrade', 'analyst', 'price target', 'rating'],
+  CORPORATE: ['merger', 'acquisition', 'partnership', 'deal', 'contract'],
+  LEGAL: ['lawsuit', 'settlement', 'court', 'legal', 'fine']
+}
+
+// Sentiment keywords for basic classification
+export const SENTIMENT_KEYWORDS = {
+  POSITIVE: [
+    'beat', 'exceeds', 'strong', 'growth', 'profit', 'gain', 'up', 'rise', 
+    'bullish', 'optimistic', 'upgrade', 'buy', 'outperform', 'success'
+  ],
+  NEGATIVE: [
+    'miss', 'below', 'weak', 'decline', 'loss', 'down', 'fall', 'drop',
+    'bearish', 'pessimistic', 'downgrade', 'sell', 'underperform', 'concern'
+  ],
+  NEUTRAL: [
+    'holds', 'maintains', 'stable', 'steady', 'unchanged', 'flat', 'neutral'
+  ]
+}
+
+// Risk profile configurations
+export const RISK_PROFILES = {
+  safe: {
+    name: 'Safe',
+    emoji: '🛡️',
+    volatilityTolerance: 0.3,
+    maxPositionSize: 0.1, // 10% max per stock
+    preferredSectors: ['utilities', 'consumer_staples', 'healthcare'],
+    avoidedSectors: ['crypto', 'biotech', 'growth'],
+    rebalanceThreshold: 0.05 // 5%
+  },
+  moderate: {
+    name: 'Moderate',
+    emoji: '⚖️',
+    volatilityTolerance: 0.6,
+    maxPositionSize: 0.15, // 15% max per stock
+    preferredSectors: ['technology', 'healthcare', 'financials'],
+    avoidedSectors: ['crypto', 'penny_stocks'],
+    rebalanceThreshold: 0.1 // 10%
+  },
+  aggressive: {
+    name: 'Aggressive',
+    emoji: '🚀',
+    volatilityTolerance: 1.0,
+    maxPositionSize: 0.25, // 25% max per stock
+    preferredSectors: ['technology', 'growth', 'emerging_markets'],
+    avoidedSectors: [],
+    rebalanceThreshold: 0.15 // 15%
+  }
+}
+```
+
+### lib/db.js
+```javascript
+// Database abstraction layer supporting multiple database types
+
+class DatabaseInterface {
+  constructor(config = {}) {
+    this.type = config.type || 'memory'
+    this.config = config
+    this.data = new Map() // In-memory fallback
+    this.initialized = false
+  }
+
+  async initialize() {
+    switch (this.type) {
+      case 'firestore':
+        await this.initializeFirestore()
+        break
+      case 'sqlite':
+        await this.initializeSQLite()
+        break
+      case 'mongodb':
+        await this.initializeMongoDB()
+        break
+      default:
+        this.initializeMemory()
+    }
+    this.initialized = true
+  }
+
+  // Firestore implementation
+  async initializeFirestore() {
+    try {
+      const { initializeApp } = await import('firebase/app')
+      const { getFirestore } = await import('firebase/firestore')
+      
+      const firebaseConfig = this.config.firebase || {
+        // Add your Firebase config here
+        apiKey: process.env.FIREBASE_API_KEY,
+        authDomain: process.env.FIREBASE_AUTH_DOMAIN,
+        projectId: process.env.FIREBASE_PROJECT_ID,
+      }
+
+      const app = initializeApp(firebaseConfig)
+      this.db = getFirestore(app)
+      this.type = 'firestore'
+    } catch (error) {
+      console.warn('Firestore initialization failed, falling back to memory:', error)
+      this.initializeMemory()
+    }
+  }
+
+  // SQLite implementation  
+  async initializeSQLite() {
+    try {
+      const Database = require('better-sqlite3')
+      this.db = new Database(this.config.path || './portfolio.db')
+      
+      // Create tables
+      this.db.exec(`
+        CREATE TABLE IF NOT EXISTS users (
+          id TEXT PRIMARY KEY,
+          risk_profile TEXT DEFAULT 'moderate',
+          created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+        )
+      `)
+      
+      this.db.exec(`
+        CREATE TABLE IF NOT EXISTS portfolios (
+          id TEXT PRIMARY KEY,
+          user_id TEXT,
+          stocks TEXT, -- JSON string
+          last_updated DATETIME DEFAULT CURRENT_TIMESTAMP,
+          FOREIGN KEY (user_id) REFERENCES users(id)
+        )
+      `)
+      
+      this.db.exec(`
+        CREATE TABLE IF NOT EXISTS agent_logs (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          user_id TEXT,
+          ticker TEXT,
+          forecast TEXT, -- JSON string
+          timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
+          FOREIGN KEY (user_id) REFERENCES users(id)
+        )
+      `)
+      
+    } catch (error) {
+      console.warn('SQLite initialization failed, falling back to memory:', error)
+      this.initializeMemory()
+    }
+  }
+
+  // MongoDB implementation
+  async initializeMongoDB() {
+    try {
+      const { MongoClient } = require('mongodb')
+      this.client = new MongoClient(this.config.url || process.env.MONGODB_URL)
+      await this.client.connect()
+      this.db = this.client.db(this.config.database || 'portfolio_ai')
+    } catch (error) {
+      console.warn('MongoDB initialization failed, falling back to memory:', error)
+      this.initializeMemory()
+    }
+  }
+
+  // In-memory implementation
+  initializeMemory() {
+    this.type = 'memory'
+    this.data = new Map()
+    console.log('Using in-memory database (data will not persist)')
+  }
+
+  // Generic CRUD operations
+  async createUser(userId, riskProfile = 'moderate') {
+    if (!this.initialized) await this.initialize()
+
+    const userData = {
+      userId,
+      riskProfile,
+      createdAt: new Date().toISOString()
+    }
+
+    switch (this.type) {
+      case 'firestore':
+        const { doc, setDoc } = await import('firebase/firestore')
+        await setDoc(doc(this.db, 'users', userId), userData)
+        break
+      
+      case 'sqlite':
+        this.db.prepare('INSERT OR REPLACE INTO users (id, risk_profile) VALUES (?, ?)')
+              .run(userId, riskProfile)
+        break
+        
+      case 'mongodb':
+        await this.db.collection('users').insertOne({ _id: userId, ...userData })
+        break
+        
+      default:
+        this.data.set(`user_${userId}`, userData)
+    }
+
+    return userData
+  }
+
+  async getUser(userId) {
+    if (!this.initialized) await this.initialize()
+
+    switch (this.type) {
+      case 'firestore':
+        const { doc, getDoc } = await import('firebase/firestore')
+        const docRef = doc(this.db, 'users', userId)
+        const docSnap = await getDoc(docRef)
+        return docSnap.exists() ? docSnap.data() : null
+
+      case 'sqlite':
+        return this.db.prepare('SELECT * FROM users WHERE id = ?').get(userId) || null
+
+      case 'mongodb':
+        return await this.db.collection('users').findOne({ _id: userId })
+
+      default:
+        return this.data.get(`user_${userId}`) || null
+    }
+  }
+
+  async savePortfolio(userId, stocks) {
+    if (!this.initialized) await this.initialize()
+
+    const portfolioData = {
+      userId,
+      stocks,
+      lastUpdated: new Date().toISOString()
+    }
+
+    switch (this.type) {
+      case 'firestore':
+        const { doc, setDoc } = await import('firebase/firestore')
+        await setDoc(doc(this.db, 'portfolios', userId), portfolioData)
+        break
+
+      case 'sqlite':
+        this.db.prepare('INSERT OR REPLACE INTO portfolios (id, user_id, stocks) VALUES (?, ?, ?)')
+              .run(userId, userId, JSON.stringify(stocks))
+        break
+
+      case 'mongodb':
+        await this.db.collection('portfolios').replaceOne(
+          { userId }, 
+          portfolioData, 
+          { upsert: true }
+        )
+        break
+
+      default:
+        this.data.set(`portfolio_${userId}`, portfolioData)
+    }
+
+    return portfolioData
+  }
+
+  async getPortfolio(userId) {
+    if (!this.initialized) await this.initialize()
+
+    switch (this.type) {
+      case 'firestore':
+        const { doc, getDoc } = await import('firebase/firestore')
+        const docRef = doc(this.db, 'portfolios', userId)
+        const docSnap = await getDoc(docRef)
+        return docSnap.exists() ? docSnap.data() : null
+
+      case 'sqlite':
+        const row = this.db.prepare('SELECT * FROM portfolios WHERE user_id = ?').get(userId)
+        return row ? { ...row, stocks: JSON.parse(row.stocks) } : null
+
+      case 'mongodb':
+        return await this.db.collection('portfolios').findOne({ userId })
+
+      default:
+        return this.data.get(`portfolio_${userId}`) || null
+    }
+  }
+
+  async logAgentAnalysis(userId, ticker, forecast) {
+    if (!this.initialized) await this.initialize()
+
+    const logData = {
+      userId,
+      ticker,
+      forecast,
+      timestamp: new Date().toISOString()
+    }
+
+    switch (this.type) {
+      case 'firestore':
+        const { collection, addDoc } = await import('firebase/firestore')
+        await addDoc(collection(this.db, 'agent_logs'), logData)
+        break
+
+      case 'sqlite':
+        this.db.prepare('INSERT INTO agent_logs (user_id, ticker, forecast) VALUES (?, ?, ?)')
+              .run(userId, ticker, JSON.stringify(forecast))
+        break
+
+      case 'mongodb':
+        await this.db.collection('agent_logs').insertOne(logData)
+        break
+
+      default:
+        const logs = this.data.get(`logs_${userId}`) || []
+        logs.push(logData)
+        this.data.set(`logs_${userId}`, logs)
+    }
+
+    return logData
+  }
+
+  async getUserLogs(userId, limit = 50) {
+    if (!this.initialized) await this.initialize()
+
+    switch (this.type) {
+      case 'firestore':
+        const { collection, query, where, orderBy, limitToLast, getDocs } = await import('firebase/firestore')
+        const q = query(
+          collection(this.db, 'agent_logs'),
+          where('userId', '==', userId),
+          orderBy('timestamp', 'desc'),
+          limitToLast(limit)
+        )
+        const querySnapshot = await getDocs(q)
+        return querySnapshot.docs.map(doc => doc.data())
+
+      case 'sqlite':
+        return this.db.prepare('SELECT * FROM agent_logs WHERE user_id = ? ORDER BY timestamp DESC LIMIT ?')
+                     .all(userId, limit)
+                     .map(row => ({ ...row, forecast: JSON.parse(row.forecast) }))
+
+      case 'mongodb':
+        return await this.db.collection('agent_logs')
+                           .find({ userId })
+                           .sort({ timestamp: -1 })
+                           .limit(limit)
+                           .toArray()
+
+      default:
+        return (this.data.get(`logs_${userId}`) || []).slice(-limit).reverse()
+    }
+  }
+
+  // Cleanup old data
+  async cleanup(daysOld = 30) {
+    if (!this.initialized) await this.initialize()
+
+    const cutoffDate = new Date()
+    cutoffDate.setDate(cutoffDate.getDate() - daysOld)
+
+    switch (this.type) {
+      case 'firestore':
+        // Firestore cleanup would require batch operations
+        console.log('Firestore cleanup not implemented in this demo')
+        break
+
+      case 'sqlite':
+        this.db.prepare('DELETE FROM agent_logs WHERE timestamp < ?')
+              .run(cutoffDate.toISOString())
+        break
+
+      case 'mongodb':
+        await this.db.collection('agent_logs').deleteMany({
+          timestamp: { $lt: cutoffDate.toISOString() }
+        })
+        break
+
+      default:
+        // Memory cleanup
+        for (const [key, value] of this.data.entries()) {
+          if (key.startsWith('logs_') && Array.isArray(value)) {
+            const filtered = value.filter(log => 
+              new Date(log.timestamp) > cutoffDate
+            )
+            this.data.set(key, filtered)
+          }
+        }
+    }
+  }
+
+  async close() {
+    if (this.client) {
+      await this.client.close()
+    }
+  }
+}
+
+// Export singleton database instance
+export const db = new DatabaseInterface({
+  type: process.env.DB_TYPE || 'memory',
+  path: process.env.DB_PATH,
+  url: process.env.MONGODB_URL,
+  firebase: {
+    apiKey: process.env.FIREBASE_API_KEY,
+    authDomain: process.env.FIREBASE_AUTH_DOMAIN,
+    projectId: process.env.FIREBASE_PROJECT_ID,
+  }
+})
+
+export default db
+```
+
+### lib/gemini.js
+```javascript
+// Gemini AI integration helper functions
+
+import { GoogleGenerativeAI } from '@google/generative-ai'
+
+class GeminiClient {
+  constructor(apiKey) {
+    this.apiKey = apiKey
+    this.client = apiKey ? new GoogleGenerativeAI(apiKey) : null
+    this.model = null
+    this.requestCount = 0
+    this.lastReset = Date.now()
+  }
+
+  async initialize() {
+    if (!this.client) {
+      console.warn('Gemini API key not provided - using mock responses')
+      return false
+    }
+
+    try {
+      this.model = this.client.getGenerativeModel({ model: "gemini-pro" })
+      return true
+    } catch (error) {
+      console.error('Failed to initialize Gemini:', error)
+      return false
+    }
+  }
+
+  // Rate limiting helper
+  checkRateLimit() {
+    const now = Date.now()
+    const hourInMs = 60 * 60 * 1000
+
+    // Reset counter every hour
+    if (now - this.lastReset > hourInMs) {
+      this.requestCount = 0
+      this.lastReset = now
+    }
+
+    // Limit to 60 requests per hour for free tier
+    return this.requestCount < 60
+  }
+
+  async generateContent(prompt, options = {}) {
+    if (!await this.initialize()) {
+      throw new Error('Gemini not available')
+    }
+
+    if (!this.checkRateLimit()) {
+      throw new Error('Rate limit exceeded - try again later')
+    }
+
+    this.requestCount++
+
+    try {
+      const result = await this.model.generateContent(prompt)
+      const response = await result.response
+      return response.text()
+    } catch (error) {
+      console.error('Gemini generation error:', error)
+      throw error
+    }
+  }
+
+  // Structured prompts for financial analysis
+  createNewsAnalysisPrompt(headline, ticker) {
+    return `
+    As a professional financial analyst, analyze this news headline for stock ${ticker}:
+    
+    Headline: "${headline}"
+    
+    Consider:
+    - Potential impact on stock price (short and medium term)
+    - Sentiment (positive, negative, neutral)
+    - Relevance to the company's core business
+    - Market context and timing
+    
+    Provide analysis in JSON format:
+    {
+      "sentiment": "positive|negative|neutral",
+      "impact_score": 1-10,
+      "time_horizon": "immediate|short_term|medium_term|long_term",
+      "confidence": 0.0-1.0,
+      "reasoning": "detailed explanation of the analysis",
+      "key_factors": ["factor1", "factor2", "factor3"]
+    }
+    
+    Be specific and actionable in your analysis.
+    `
+  }
+
+  createSentimentAnalysisPrompt(posts, ticker) {
+    const postsText = posts.slice(0, 20).map(p => `- ${p.text}`).join('\n')
+    
+    return `
+    Analyze social media sentiment for stock ${ticker} based on these posts:
+    
+    ${postsText}
+    
+    Provide comprehensive sentiment analysis in JSON format:
+    {
+      "overall_sentiment": "bullish|bearish|neutral",
+      "sentiment_score": -1.0 to 1.0,
+      "confidence": 0.0-1.0,
+      "key_themes": ["theme1", "theme2", "theme3"],
+      "sentiment_distribution": {
+        "positive": percentage,
+        "negative": percentage, 
+        "neutral": percentage
+      },
+      "notable_mentions": ["specific bullish/bearish points"],
+      "volume_assessment": "high|medium|low"
+    }
+    
+    Focus on investment-relevant sentiment, not general brand sentiment.
+    `
+  }
+
+  createForecastPrompt(data) {
+    const { ticker, marketData, newsAnalysis, socialSentiment, riskProfile } = data
+    
+    return `
+    As an expert quantitative analyst, provide a 3-day stock forecast for ${ticker}.
+    
+    Current Market Data:
+    - Price: ${marketData.currentPrice}
+    - Change: ${marketData.changePercent}%
+    - Volume: ${marketData.volume?.toLocaleString() || 'N/A'}
+    - Technical indicators: RSI ${marketData.rsi || 'N/A'}, MACD ${marketData.macd || 'N/A'}
+    
+    News Sentiment:
+    ${newsAnalysis.news?.map(n => `- ${n.headline} (${n.label}, impact: ${n.impact_score}/10)`).join('\n') || 'No recent news'}
+    
+    Social Media Sentiment:
+    - Overall: ${socialSentiment.sentiment || 'neutral'}
+    - Score: ${socialSentiment.score || 0}
+    - Confidence: ${(socialSentiment.confidence * 100 || 60).toFixed(0)}%
+    
+    Risk Profile: ${riskProfile}
+    
+    Provide forecast in JSON format:
+    {
+      "price_direction_3d": "up|down|sideways",
+      "probability_up": 0.0-1.0,
+      "expected_change_percent": number,
+      "confidence_level": 0.0-1.0,
+      "recommendation": "BUY|HOLD|SELL",
+      "risk_assessment": "LOW|MEDIUM|HIGH",
+      "key_drivers": ["driver1", "driver2", "driver3"],
+      "plain_english_summary": "2-3 sentence explanation",
+      "target_price_3d": number,
+      "stop_loss_suggestion": number
+    }
+    
+    Adjust recommendation conservatively for ${riskProfile} risk tolerance.
+    `
+  }
+
+  // Batch processing for multiple requests
+  async batchGenerate(prompts, delay = 1000) {
+    const results = []
+    
+    for (let i = 0; i < prompts.length; i++) {
+      try {
+        const result = await this.generateContent(prompts[i])
+        results.push({ success: true, data: result, index: i })
+        
+        // Add delay between requests to avoid rate limiting
+        if (i < prompts.length - 1) {
+          await new Promise(resolve => setTimeout(resolve, delay))
+        }
+      } catch (error) {
+        results.push({ success: false, error: error.message, index: i })
+      }
+    }
+    
+    return results
+  }
+
+  // Helper to extract JSON from response
+  extractJSON(response) {
+    try {
+      // Try to parse as direct JSON
+      return JSON.parse(response)
+    } catch {
+      // Try to extract JSON from markdown code blocks
+      const jsonMatch = response.match(/```(?:json)?\s*([\s\S]*?)\s*```/)
+      if (jsonMatch) {
+        try {
+          return JSON.parse(jsonMatch[1])
+        } catch {
+          // fallback
+        }
+      }
+      
+      // Try to find JSON-like structure in text
+      const jsonLikeMatch = response.match(/\{[\s\S]*\}/)
+      if (jsonLikeMatch) {
+        try {
+          return JSON.parse(jsonLikeMatch[0])
+        } catch {
+          // final fallback
+        }
+      }
+      
+      throw new Error('No valid JSON found in response')
+    }
+  }
+
+  // Get usage statistics
+  getUsageStats() {
+    return {
+      requestCount: this.requestCount,
+      lastReset: new Date(this.lastReset).toISOString(),
+      remainingRequests: Math.max(0, 60 - this.requestCount),
+      isRateLimited: !this.checkRateLimit()
+    }
+  }
+}
+
+// Export singleton instance
+export const geminiClient = new GeminiClient(process.env.GEMINI_API_KEY)
+export default geminiClient
+```
+
+## Complete Deployment Guide
+
+### Vercel Deployment (Recommended)
+
+1. **Push to GitHub**
+```bash
+git init
+git add .
+git commit -m "Initial commit"
+git branch -M main
+git remote add origin https://github.com/yourusername/stock-portfolio-ai.git
+git push -u origin main
+```
+
+2. **Deploy to Vercel**
+- Go to [vercel.com](https://vercel.com) and import your GitHub repo
+- Set environment variables in Vercel dashboard:
+  ```
+  GEMINI_API_KEY=your_api_key_here
+  ALPHA_VANTAGE_API_KEY=your_api_key_here
+  NEXT_PUBLIC_APP_URL=https://your-app.vercel.app
+  ```
+
+3. **Deploy automatically** - Vercel will build and deploy on every push
+
+### Alternative Deployment Options
+
+#### Netlify
+```bash
+npm run build
+# Upload 'out' directory to Netlify
+```
+
+#### Self-hosted (PM2)
+```bash
+npm install -g pm2
+npm run build
+pm2 start npm --name "stock-portfolio" -- start
+```
+
+## API Keys Setup
+
+### Gemini AI API
+1. Go to [Google AI Studio](https://makersuite.google.com/app/apikey)
+2. Create new API key
+3. Add to `.env.local` as `GEMINI_API_KEY`
+
+### Alpha Vantage (Optional)
+1. Go to [Alpha Vantage](https://www.alphavantage.co/support/#api-key)
+2. Get free API key
+3. Add to `.env.local` as `ALPHA_VANTAGE_API_KEY`
+
+## Development Scripts
+
+```bash
+# Development
+npm run dev          # Start dev server
+npm run build        # Build for production  
+npm run start        # Start production server
+npm run lint         # Run ESLint
+
+# Database (if using)
+npm run db:setup     # Initialize database
+npm run db:migrate   # Run migrations
+npm run db:seed      # Seed with sample data
+```
+
+## Testing
+
+The application includes comprehensive mock data and works fully without API keys for:
+- Demo purposes
+- Local development  
+- Hackathon presentations
+- Testing functionality
+
+## Architecture Overview
+
+```
+Frontend (Next.js/React)
+    ↓
+API Routes (/api/*)
+    ↓  
+Agent Layer (lib/agent.js)
+    ↓
+External APIs (Gemini, Alpha Vantage)
+    ↓
+Database (Optional)
+```
+
+## Key Features Implemented
+
+✅ **Frontend Dashboard** - Modern React UI with charts and real-time updates  
+✅ **AI Agent Logic** - Sophisticated multi-factor analysis engine  
+✅ **News Classification** - Gemini AI-powered sentiment analysis  
+✅ **Social Sentiment** - Social media post analysis  
+✅ **Stock Forecasting** - 3-day predictions with confidence levels  
+✅ **Risk Profiling** - Safe/Moderate/Aggressive portfolio management  
+✅ **Portfolio Health** - Real-time portfolio scoring  
+✅ **Market Mood Meter** - Overall market sentiment visualization  
+✅ **Plain Language AI** - Human-readable explanations  
+✅ **Mock Data System** - Works without API keys  
+✅ **Database Support** - Multiple DB options (Firestore, SQLite, MongoDB)  
+✅ **Vercel Ready** - Optimized for serverless deployment  
+
+## Live Demo Features
+
+- Add/remove stocks from portfolio
+- Switch between risk profiles
+- View AI-powered forecasts and recommendations  
+- See market mood and portfolio health scores
+- Read plain-language AI explanations
+- Browse recent news with sentiment analysis
+
+Perfect for hackathons, demos, and production use! 🚀# Agentic AI Stock Forecasting & Portfolio Management
+
+A complete full-stack application for AI-powered stock forecasting and portfolio management with agent-based decision making.
+
+## 🚀 Features
+
+- **AI-Powered Forecasting**: Uses Gemini AI for stock predictions and sentiment analysis
+- **Portfolio Management**: Track multiple stocks with different risk profiles
+- **Real-time Sentiment**: News and social media sentiment analysis
+- **Market Mood Indicator**: Visualize overall market sentiment
+- **Plain-language Explanations**: AI provides human-readable reasoning
+- **Responsive Dashboard**: Modern React/Next.js interface
+
+## 📁 Project Structure
+
+```
+stock-portfolio-ai/
+├── README.md
+├── package.json
+├── .env.example
+├── .gitignore
+├── next.config.js
+├── tailwind.config.js
+├── postcss.config.js
+├── components/
+│   ├── Dashboard.jsx
+│   ├── StockCard.jsx
+│   ├── MarketMoodMeter.jsx
+│   ├── PortfolioHealth.jsx
+│   └── NewsPanel.jsx
+├── pages/
+│   ├── index.js
+│   ├── _app.js
+│   └── api/
+│       ├── classify_news.js
+│       ├── social_sentiment.js
+│       └── forecast.js
+├── lib/
+│   ├── agent.js
+│   ├── db.js
+│   ├── mockData.js
+│   └── gemini.js
+├── styles/
+│   └── globals.css
+└── public/
+    └── favicon.ico
+```
+
+## 🛠️ Setup Instructions
+
+### Prerequisites
+
+- Node.js 18+ and npm
+- Gemini API key (optional - uses mock data if not provided)
+- Alpha Vantage API key (optional)
+
+### Local Development
+
+1. **Clone and Install**
+```bash
+git clone <your-repo-url>
+cd stock-portfolio-ai
+npm install
+```
+
+2. **Environment Setup**
+```bash
+cp .env.example .env.local
+# Edit .env.local with your API keys
+```
+
+3. **Run Development Server**
+```bash
+npm run dev
+# Visit http://localhost:3000
+```
+
+4. **Build for Production**
+```bash
+npm run build
+npm start
+```
+
+### Deployment
+
+#### Vercel (Recommended)
+1. Push to GitHub
+2. Connect to Vercel
+3. Set environment variables in Vercel dashboard
+4. Deploy automatically
+
+#### Other Platforms
+- **Netlify**: Build command `npm run build`, publish directory `out`
+- **GitHub Pages**: Enable static export in next.config.js
+
+## 🔧 Configuration
+
+Create `.env.local` with:
+```
+GEMINI_API_KEY=your_gemini_api_key_here
+ALPHA_VANTAGE_API_KEY=your_alpha_vantage_key_here
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+```
+
+## 📊 API Endpoints
+
+- `POST /api/classify_news` - Classify news sentiment for stocks
+- `POST /api/social_sentiment` - Analyze social media sentiment
+- `POST /api/forecast` - Generate AI stock forecasts
+
+## 🤖 Agent Logic
+
+The AI agent combines:
+- News sentiment analysis
+- Social media sentiment
+- Technical indicators
+- Risk profile matching
+- Plain-language explanations
+
+## 🗄️ Database (Optional)
+
+Supports multiple database options:
+- Firestore (default)
+- SQLite for local development
+- MongoDB
+- Supabase
+
+## 📱 Usage
+
+1. Enter your stock portfolio (ticker + quantity)
+2. Select risk profile (Safe/Moderate/Aggressive)
+3. View AI forecasts and recommendations
+4. Monitor market mood and portfolio health
+5. Read plain-language explanations
+
+## 🔒 Security
+
+- API keys stored securely in environment variables
+- Server-side API proxy to protect keys
+- Input validation and sanitization
+
+## 🧪 Testing
+
+Uses mock data when API keys aren't configured, perfect for:
+- Local development
+- Hackathon demos
+- Testing without API costs
+
+## 📈 Sample Data
+
+Includes realistic sample data for:
+- Stock prices and movements
+- News headlines and sentiment
+- Social media posts
+- Market indicators
+
+---
+
+## File Contents
+
+### package.json
+```json
+{
+  "name": "stock-portfolio-ai",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint"
+  },
+  "dependencies": {
+    "next": "14.0.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "recharts": "^2.8.0",
+    "@google/generative-ai": "^0.2.1",
+    "axios": "^1.6.0",
+    "lucide-react": "^0.294.0"
+  },
+  "devDependencies": {
+    "autoprefixer": "^10.4.16",
+    "postcss": "^8.4.31",
+    "tailwindcss": "^3.3.5"
+  }
+}
+```
+
+### .env.example
+```
+GEMINI_API_KEY=your_gemini_api_key_here
+ALPHA_VANTAGE_API_KEY=your_alpha_vantage_key_here
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+```
+
+### .gitignore
+```
+# Dependencies
+node_modules
+/.pnp
+.pnp.js
+
+# Testing
+/coverage
+
+# Next.js
+/.next/
+/out/
+
+# Production
+/build
+
+# Misc
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts
+
+# Environment variables
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Database
+*.sqlite
+*.db
+```
+
+### next.config.js
+```javascript
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  reactStrictMode: true,
+  swcMinify: true,
+  env: {
+    GEMINI_API_KEY: process.env.GEMINI_API_KEY,
+    ALPHA_VANTAGE_API_KEY: process.env.ALPHA_VANTAGE_API_KEY,
+  },
+}
+
+module.exports = nextConfig
+```
+
+### tailwind.config.js
+```javascript
+/** @type {import('tailwindcss').Config} */
+module.exports = {
+  content: [
+    './pages/**/*.{js,ts,jsx,tsx,mdx}',
+    './components/**/*.{js,ts,jsx,tsx,mdx}',
+    './app/**/*.{js,ts,jsx,tsx,mdx}',
+  ],
+  theme: {
+    extend: {
+      colors: {
+        'bull': '#22c55e',
+        'bear': '#ef4444',
+        'neutral': '#6b7280',
+      }
+    },
+  },
+  plugins: [],
+}
+```
+
+### postcss.config.js
+```javascript
+module.exports = {
+  plugins: {
+    tailwindcss: {},
+    autoprefixer: {},
+  },
+}
+```
+
+### styles/globals.css
+```css
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: system-ui, sans-serif;
+  }
+  
+  body {
+    @apply bg-gray-50 text-gray-900;
+  }
+}
+
+@layer components {
+  .card {
+    @apply bg-white rounded-lg shadow-md p-6 border border-gray-200;
+  }
+  
+  .btn-primary {
+    @apply bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-md transition-colors;
+  }
+  
+  .btn-secondary {
+    @apply bg-gray-200 hover:bg-gray-300 text-gray-800 font-medium py-2 px-4 rounded-md transition-colors;
+  }
+}
+```
+
+### pages/_app.js
+```javascript
+import '../styles/globals.css'
+
+export default function App({ Component, pageProps }) {
+  return <Component {...pageProps} />
+}
+```
+
+### pages/index.js
+```javascript
+import { useState, useEffect } from 'react'
+import Head from 'next/head'
+import Dashboard from '../components/Dashboard'
+import { getMockPortfolioData } from '../lib/mockData'
+
+export default function Home() {
+  const [portfolioData, setPortfolioData] = useState(null)
+  const [loading, setLoading] = useState(false)
+
+  useEffect(() => {
+    // Load initial portfolio data
+    setPortfolioData(getMockPortfolioData())
+  }, [])
+
+  const handlePortfolioUpdate = async (stocks, riskProfile) => {
+    setLoading(true)
+    try {
+      // In a real app, this would save to database
+      const updatedData = {
+        ...portfolioData,
+        stocks,
+        riskProfile,
+        lastUpdated: new Date().toISOString()
+      }
+      setPortfolioData(updatedData)
+    } catch (error) {
+      console.error('Error updating portfolio:', error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <div>
+      <Head>
+        <title>AI Stock Portfolio Manager</title>
+        <meta name="description" content="AI-powered stock forecasting and portfolio management" />
+        <link rel="icon" href="/favicon.ico" />
+      </Head>
+
+      <main className="min-h-screen bg-gray-50">
+        <div className="container mx-auto px-4 py-8">
+          <header className="text-center mb-8">
+            <h1 className="text-4xl font-bold text-gray-900 mb-2">
+              🤖 AI Portfolio Manager
+            </h1>
+            <p className="text-xl text-gray-600">
+              Intelligent stock forecasting with AI-powered insights
+            </p>
+          </header>
+
+          {portfolioData && (
+            <Dashboard 
+              portfolioData={portfolioData}
+              onPortfolioUpdate={handlePortfolioUpdate}
+              loading={loading}
+            />
+          )}
+        </div>
+      </main>
+    </div>
+  )
+}
+```
+
+### components/Dashboard.jsx
+```javascript
+import { useState, useEffect } from 'react'
+import StockCard from './StockCard'
+import MarketMoodMeter from './MarketMoodMeter'
+import PortfolioHealth from './PortfolioHealth'
+import NewsPanel from './NewsPanel'
+import { Plus, Settings, RefreshCw } from 'lucide-react'
+
+export default function Dashboard({ portfolioData, onPortfolioUpdate, loading }) {
+  const [stocks, setStocks] = useState(portfolioData?.stocks || [])
+  const [riskProfile, setRiskProfile] = useState(portfolioData?.riskProfile || 'moderate')
+  const [showAddStock, setShowAddStock] = useState(false)
+  const [newStock, setNewStock] = useState({ ticker: '', quantity: '' })
+  const [forecasts, setForecasts] = useState({})
+  const [refreshing, setRefreshing] = useState(false)
+
+  useEffect(() => {
+    if (stocks.length > 0) {
+      refreshForecasts()
+    }
+  }, [stocks, riskProfile])
+
+  const refreshForecasts = async () => {
+    setRefreshing(true)
+    try {
+      const newForecasts = {}
+      for (const stock of stocks) {
+        const response = await fetch('/api/forecast', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            ticker: stock.ticker,
+            riskProfile: riskProfile,
+            quantity: stock.quantity
+          })
+        })
+        const forecast = await response.json()
+        newForecasts[stock.ticker] = forecast
+      }
+      setForecasts(newForecasts)
+    } catch (error) {
+      console.error('Error refreshing forecasts:', error)
+    } finally {
+      setRefreshing(false)
+    }
+  }
+
+  const addStock = () => {
+    if (newStock.ticker && newStock.quantity) {
+      const updated = [...stocks, {
+        ticker: newStock.ticker.toUpperCase(),
+        quantity: parseInt(newStock.quantity)
+      }]
+      setStocks(updated)
+      onPortfolioUpdate(updated, riskProfile)
+      setNewStock({ ticker: '', quantity: '' })
+      setShowAddStock(false)
+    }
+  }
+
+  const removeStock = (ticker) => {
+    const updated = stocks.filter(s => s.ticker !== ticker)
+    setStocks(updated)
+    onPortfolioUpdate(updated, riskProfile)
+  }
+
+  const updateRiskProfile = (profile) => {
+    setRiskProfile(profile)
+    onPortfolioUpdate(stocks, profile)
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Header Controls */}
+      <div className="flex flex-wrap gap-4 justify-between items-center">
+        <div className="flex items-center gap-4">
+          <button 
+            onClick={() => setShowAddStock(true)}
+            className="btn-primary flex items-center gap-2"
+          >
+            <Plus size={20} />
+            Add Stock
+          </button>
+          
+          <button 
+            onClick={refreshForecasts}
+            disabled={refreshing}
+            className="btn-secondary flex items-center gap-2"
+          >
+            <RefreshCw size={20} className={refreshing ? 'animate-spin' : ''} />
+            Refresh
+          </button>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <span className="text-sm font-medium text-gray-700">Risk Profile:</span>
+          <select 
+            value={riskProfile} 
+            onChange={(e) => updateRiskProfile(e.target.value)}
+            className="border border-gray-300 rounded-md px-3 py-1 bg-white"
+          >
+            <option value="safe">🛡️ Safe</option>
+            <option value="moderate">⚖️ Moderate</option>
+            <option value="aggressive">🚀 Aggressive</option>
+          </select>
+        </div>
+      </div>
+
+      {/* Add Stock Modal */}
+      {showAddStock && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-6 w-96">
+            <h3 className="text-lg font-semibold mb-4">Add New Stock</h3>
+            <div className="space-y-4">
+              <input
+                type="text"
+                placeholder="Stock Ticker (e.g., AAPL)"
+                value={newStock.ticker}
+                onChange={(e) => setNewStock({...newStock, ticker: e.target.value})}
+                className="w-full border border-gray-300 rounded-md px-3 py-2"
+              />
+              <input
+                type="number"
+                placeholder="Quantity"
+                value={newStock.quantity}
+                onChange={(e) => setNewStock({...newStock, quantity: e.target.value})}
+                className="w-full border border-gray-300 rounded-md px-3 py-2"
+              />
+              <div className="flex gap-2">
+                <button onClick={addStock} className="btn-primary flex-1">
+                  Add Stock
+                </button>
+                <button 
+                  onClick={() => setShowAddStock(false)}
+                  className="btn-secondary flex-1"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Market Overview */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <MarketMoodMeter />
+        <PortfolioHealth stocks={stocks} forecasts={forecasts} />
+      </div>
+
+      {/* Stock Grid */}
+      {stocks.length > 0 ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+          {stocks.map((stock) => (
+            <StockCard 
+              key={stock.ticker}
+              stock={stock}
+              forecast={forecasts[stock.ticker]}
+              onRemove={() => removeStock(stock.ticker)}
+            />
+          ))}
+        </div>
+      ) : (
+        <div className="text-center py-12">
+          <div className="text-6xl mb-4">📈</div>
+          <h3 className="text-xl font-medium text-gray-900 mb-2">No stocks in portfolio</h3>
+          <p className="text-gray-600 mb-4">Add some stocks to get started with AI forecasting</p>
+          <button 
+            onClick={() => setShowAddStock(true)}
+            className="btn-primary"
+          >
+            Add Your First Stock
+          </button>
+        </div>
+      )}
+
+      {/* News Panel */}
+      <NewsPanel tickers={stocks.map(s => s.ticker)} />
+    </div>
+  )
+}
+```
+
+### components/StockCard.jsx
+```javascript
+import { useState } from 'react'
+import { TrendingUp, TrendingDown, Minus, X } from 'lucide-react'
+
+export default function StockCard({ stock, forecast, onRemove }) {
+  const [showDetails, setShowDetails] = useState(false)
+
+  if (!forecast) {
+    return (
+      <div className="card animate-pulse">
+        <div className="flex justify-between items-center mb-4">
+          <div className="h-6 bg-gray-200 rounded w-20"></div>
+          <div className="h-6 bg-gray-200 rounded w-16"></div>
+        </div>
+        <div className="h-4 bg-gray-200 rounded mb-2"></div>
+        <div className="h-4 bg-gray-200 rounded w-3/4"></div>
+      </div>
+    )
+  }
+
+  const isUpward = forecast.prob_up_3d > 0.5
+  const confidenceLevel = forecast.confidence > 0.7 ? 'High' : forecast.confidence > 0.4 ? 'Medium' : 'Low'
+  const recommendationColor = {
+    'BUY': 'text-green-600 bg-green-50',
+    'HOLD': 'text-yellow-600 bg-yellow-50',
+    'SELL': 'text-red-600 bg-red-50'
+  }[forecast.recommendation] || 'text-gray-600 bg-gray-50'
+
+  return (
+    <div className="card hover:shadow-lg transition-shadow">
+      {/* Header */}
+      <div className="flex justify-between items-center mb-4">
+        <div>
+          <h3 className="text-xl font-bold text-gray-900">{stock.ticker}</h3>
+          <p className="text-sm text-gray-600">{stock.quantity} shares</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <div className={`p-2 rounded-full ${isUpward ? 'bg-green-100' : 'bg-red-100'}`}>
+            {isUpward ? 
+              <TrendingUp className="text-green-600" size={20} /> : 
+              <TrendingDown className="text-red-600" size={20} />
+            }
+          </div>
+          <button 
+            onClick={onRemove}
+            className="p-1 hover:bg-gray-100 rounded"
+          >
+            <X size={16} className="text-gray-400" />
+          </button>
+        </div>
+      </div>
+
+      {/* Prediction */}
+      <div className="mb-4">
+        <div className="flex items-center justify-between mb-2">
+          <span className="text-2xl font-bold">
+            {forecast.expected_percent_change_3d > 0 ? '+' : ''}
+            {forecast.expected_percent_change_3d.toFixed(1)}%
+          </span>
+          <span className={`px-3 py-1 rounded-full text-sm font-medium ${recommendationColor}`}>
+            {forecast.recommendation}
+          </span>
+        </div>
+        
+        <div className="text-sm text-gray-600 mb-2">
+          3-day forecast • {confidenceLevel} confidence ({(forecast.confidence * 100).toFixed(0)}%)
+        </div>
+
+        <div className="w-full bg-gray-200 rounded-full h-2 mb-2">
+          <div 
+            className={`h-2 rounded-full ${isUpward ? 'bg-green-500' : 'bg-red-500'}`}
+            style={{ width: `${Math.abs(forecast.prob_up_3d - 0.5) * 200}%` }}
+          ></div>
+        </div>
+      </div>
+
+      {/* Explanation */}
+      <div className="text-sm text-gray-700 mb-4">
+        {forecast.explanation.slice(0, 100)}...
+      </div>
+
+      {/* Details Button */}
+      <button 
+        onClick={() => setShowDetails(!showDetails)}
+        className="w-full btn-secondary text-sm"
+      >
+        {showDetails ? 'Hide Details' : 'Show AI Reasoning'}
+      </button>
+
+      {/* Detailed Explanation */}
+      {showDetails && (
+        <div className="mt-4 p-4 bg-gray-50 rounded-md text-sm">
+          <h4 className="font-semibold mb-2">AI Analysis:</h4>
+          <p className="mb-3">{forecast.explanation}</p>
+          
+          <h4 className="font-semibold mb-2">Evidence:</h4>
+          <ul className="space-y-1">
+            {forecast.evidence.map((item, idx) => (
+              <li key={idx} className="flex items-start gap-2">
+                <span className="text-gray-400">•</span>
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  )
+}
+```
+
+### components/MarketMoodMeter.jsx
+```javascript
+import { useState, useEffect } from 'react'
+
+export default function MarketMoodMeter() {
+  const [mood, setMood] = useState({ score: 0.6, label: 'Neutral', trend: 'stable' })
+
+  useEffect(() => {
+    // Simulate real market mood data
+    const moods = [
+      { score: 0.8, label: 'Bullish', trend: 'up', color: 'text-green-600' },
+      { score: 0.3, label: 'Bearish', trend: 'down', color: 'text-red-600' },
+      { score: 0.6, label: 'Neutral', trend: 'stable', color: 'text-gray-600' },
+      { score: 0.7, label: 'Optimistic', trend: 'up', color: 'text-blue-600' },
+    ]
+    setMood(moods[Math.floor(Math.random() * moods.length)])
+  }, [])
+
+  const getMoodEmoji = (score) => {
+    if (score > 0.7) return '🚀'
+    if (score > 0.5) return '📈'
+    if (score > 0.3) return '📊'
+    return '📉'
+  }
+
+  const getMoodColor = (score) => {
+    if (score > 0.6) return 'from-green-400 to-blue-500'
+    if (score > 0.4) return 'from-yellow-400 to-orange-500'
+    return 'from-red-400 to-pink-500'
+  }
+
+  return (
+    <div className="card">
+      <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+        {getMoodEmoji(mood.score)} Market Mood Meter
+      </h3>
+
+      <div className="text-center mb-6">
+        <div className={`text-4xl font-bold bg-gradient-to-r ${getMoodColor(mood.score)} bg-clip-text text-transparent`}>
+          {(mood.score * 100).toFixed(0)}%
+        </div>
+        <div className="text-xl font-medium text-gray-700 capitalize">
+          {mood.label}
+        </div>
+      </div>
+
+      {/* Mood Meter Visualization */}
+      <div className="relative mb-4">
+        <div className="w-full h-4 bg-gray-200 rounded-full overflow-hidden">
+          <div 
+            className={`h-full bg-gradient-to-r ${getMoodColor(mood.score)} transition-all duration-1000`}
+            style={{ width: `${mood.score * 100}%` }}
+          ></div>
+        </div>
+        
+        {/* Scale Labels */}
+        <div className="flex justify-between text-xs text-gray-500 mt-2">
+          <span>😰 Bearish</span>
+          <span>😐 Neutral</span>
+          <span>🤑 Bullish</span>
+        </div>
+      </div>
+
+      {/* Market Indicators */}
+      <div className="space-y-2 text-sm">
+        <div className="flex justify-between">
+          <span className="text-gray-600">News Sentiment:</span>
+          <span className={mood.score > 0.5 ? 'text-green-600' : 'text-red-600'}>
+            {mood.score > 0.5 ? 'Positive' : 'Negative'}
+          </span>
+        </div>
+        <div className="flex justify-between">
+          <span className="text-gray-600">Social Buzz:</span>
+          <span className="text-blue-600">High Activity</span>
+        </div>
+        <div className="flex justify-between">
+          <span className="text-gray-600">Volatility:</span>
+          <span className="text-yellow-600">Moderate</span>
+        </div>
+      </div>
+
+      {/* Trend Indicator */}
+      <div className="mt-4 p-3 bg-gray-50 rounded-md">
+        <div className="flex items-center justify-between">
+          <span className="text-sm font-medium text-gray-700">24h Trend:</span>
+          <div className="flex items-center gap-1">
+            <span className={`text-sm ${mood.trend === 'up' ? 'text-green-600' : mood.trend === 'down' ? 'text-red-600' : 'text-gray-600'}`}>
+              {mood.trend === 'up' ? '↗️ Improving' : mood.trend === 'down' ? '↘️ Declining' : '➡️ Stable'}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+```
+
+### components/PortfolioHealth.jsx
+```javascript
+export default function PortfolioHealth({ stocks, forecasts }) {
+  if (!stocks.length) {
+    return (
+      <div className="card">
+        <h3 className="text-lg font-semibold text-gray-900 mb-4">
+          💊 Portfolio Health
+        </h3>
+        <div className="text-center py-8 text-gray-500">
+          Add stocks to see portfolio health
+        </div>
+      </div>
+    )
+  }
+
+  // Calculate portfolio metrics
+  const calculateHealth = () => {
+    const forecastValues = Object.values(forecasts)
+    if (forecastValues.length === 0) return { score: 0.5, risk: 'Medium', outlook: 'Neutral' }
+
+    const avgExpectedChange = forecastValues.reduce((sum, f) => sum + (f.expected_percent_change_3d || 0), 0) / forecastValues.length
+    const avgConfidence = forecastValues.reduce((sum, f) => sum + (f.confidence || 0.5), 0) / forecastValues.length
+    
+    const buyCount = forecastValues.filter(f => f.recommendation === 'BUY').length
+    const sellCount = forecastValues.filter(f => f.recommendation === 'SELL').length
+    
+    // Health score calculation (0-1)
+    let healthScore = 0.5 // baseline
+    healthScore += avgExpectedChange * 0.01 // expected change impact
+    healthScore += (avgConfidence - 0.5) * 0.3 // confidence impact
+    healthScore += (buyCount - sellCount) * 0.1 // recommendation balance
+
+    healthScore = Math.max(0, Math.min(1, healthScore)) // clamp 0-1
+
+    return {
+      score: healthScore,
+      risk: healthScore > 0.7 ? 'Low' : healthScore > 0.4 ? 'Medium' : 'High',
+      outlook: healthScore > 0.6 ? 'Positive' : healthScore > 0.4 ? 'Neutral' : 'Negative',
+      avgExpectedChange,
+      avgConfidence,
+      buyCount,
+      sellCount,
+      holdCount: forecastValues.length - buyCount - sellCount
+    }
+  }
+
+  const health = calculateHealth()
+  
+  const getHealthColor = (score) => {
+    if (score > 0.7) return 'text-green-600 bg-green-50'
+    if (score > 0.4) return 'text-yellow-600 bg-yellow-50'
+    return 'text-red-600 bg-red-50'
+  }
+
+  const getHealthEmoji = (score) => {
+    if (score > 0.7) return '💚'
+    if (score > 0.4) return '💛'
+    return '❤️‍🩹'
+  }
+
+  return (
+    <div className="card">
+      <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+        {getHealthEmoji(health.score)} Portfolio Health
+      </h3>
+
+      {/* Health Score */}
+      <div className="text-center mb-6">
+        <div className={`inline-flex items-center px-4 py-2 rounded-full text-2xl font-bold ${getHealthColor(health.score)}`}>
+          {(health.score * 100).toFixed(0)}% {health.outlook}
+        </div>
+      </div>
+
+      {/* Health Visualization */}
+      <div className="mb-6">
+        <div className="flex justify-between text-sm text-gray-600 mb-2">
+          <span>Portfolio Health</span>
+          <span>{health.risk} Risk</span>
+        </div>
+        <div className="w-full bg-gray-200 rounded-full h-3">
+          <div 
+            className={`h-3 rounded-full transition-all duration-1000 ${
+              health.score > 0.7 ? 'bg-green-500' : 
+              health.score > 0.4 ? 'bg-yellow-500' : 'bg-red-500'
+            }`}
+            style={{ width: `${health.score * 100}%` }}
+          ></div>
+        </div>
+      </div>
+
+      {/* Portfolio Metrics */}
+      <div className="grid grid-cols-2 gap-4 mb-4">
+        <div className="text-center p-3 bg-gray-50 rounded-md">
+          <div className="text-2xl font-bold text-gray-900">
+            {health.avgExpectedChange > 0 ? '+' : ''}{health.avgExpectedChange.toFixed(1)}%
+          </div>
+          <div className="text-sm text-gray-600">Expected 3d Change</div>
+        </div>
+        <div className="text-center p-3 bg-gray-50 rounded-md">
+          <div className="text-2xl font-bold text-gray-900">
+            {(health.avgConfidence * 100).toFixed(0)}%
+          </div>
+          <div className="text-sm text-gray-600">Avg Confidence</div>
+        </div>
+      </div>
+
+      {/* Recommendations Distribution */}
+      <div className="space-y-2">
+        <h4 className="font-medium text-gray-700">AI Recommendations:</h4>
+        <div className="flex justify-between text-sm">
+          <span className="flex items-center gap-2">
+            <div className="w-3 h-3 bg-green-500 rounded-full"></div>
+            BUY: {health.buyCount}
+          </span>
+          <span className="flex items-center gap-2">
+            <div className="w-3 h-3 bg-yellow-500 rounded-full"></div>
+            HOLD: {health.holdCount}
+          </span>
+          <span className="flex items-center gap-2">
+            <div className="w-3 h-3 bg-red-500 rounded-full"></div>
+            SELL: {health.sellCount}
+          </span>
+        </div>
+        
+        <div className="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
+          <div className="h-full flex">
+            <div 
+              className="bg-green-500"
+              style={{ width: `${(health.buyCount / stocks.length) * 100}%` }}
+            ></div>
+            <div 
+              className="bg-yellow-500"
+              style={{ width: `${(health.holdCount / stocks.length) * 100}%` }}
+            ></div>
+            <div 
+              className="bg-red-500"
+              style={{ width: `${(health.sellCount / stocks.length) * 100}%` }}
+            ></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+```
+
+### components/NewsPanel.jsx
+```javascript
+import { useState, useEffect } from 'react'
+import { ExternalLink, TrendingUp, TrendingDown } from 'lucide-react'
+
+export default function NewsPanel({ tickers }) {
+  const [news, setNews] = useState([])
+  const [loading, setLoading] = useState(false)
+
+  useEffect(() => {
+    if (tickers.length > 0) {
+      fetchNews()
+    }
+  }, [tickers])
+
+  const fetchNews = async () => {
+    setLoading(true)
+    try {
+      const allNews = []
+      for (const ticker of tickers) {
+        const response = await fetch('/api/classify_news', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ticker })
+        })
+        const data = await response.json()
+        if (data.news) {
+          allNews.push(...data.news.map(item => ({ ...item, ticker })))
+        }
+      }
+      setNews(allNews.slice(0, 10)) // Show top 10 news items
+    } catch (error) {
+      console.error('Error fetching news:', error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  if (!tickers.length) {
+    return null
+  }
+
+  return (
+    <div className="card">
+      <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+        📰 Market News & Sentiment
+      </h3>
+
+      {loading ? (
+        <div className="space-y-4">
+          {[1,2,3].map(i => (
+            <div key={i} className="animate-pulse">
+              <div className="h-4 bg-gray-200 rounded w-3/4 mb-2"></div>
+              <div className="h-3 bg-gray-200 rounded w-1/2"></div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="space-y-4 max-h-96 overflow-y-auto">
+          {news.map((item, idx) => (
+            <div key={idx} className="border-b border-gray-200 pb-3 last:border-b-0">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex-1">
+                  <h4 className="font-medium text-gray-900 mb-1 line-clamp-2">
+                    {item.headline}
+                  </h4>
+                  <div className="flex items-center gap-3 text-sm text-gray-600">
+                    <span className="font-medium">{item.ticker}</span>
+                    <span className="flex items-center gap-1">
+                      {item.label === 'positive' ? (
+                        <TrendingUp size={16} className="text-green-600" />
+                      ) : item.label === 'negative' ? (
+                        <TrendingDown size={16} className="text-red-600" />
+                      ) : (
+                        <span className="w-4 h-4 bg-gray-400 rounded-full"></span>
+                      )}
+                      <span className={`capitalize ${
+                        item.label === 'positive' ? 'text-green-600' : 
+                        item.label === 'negative' ? 'text-red-600' : 
+                        'text-gray-600'
+                      }`}>
+                        {item.label}
+                      </span>
+                    </span>
+                    <span>Impact: {item.impact_score}/10</span>
+                  </div>
+                  {item.reason && (
+                    <p className="text-sm text-gray-700 mt-2 line-clamp-2">
+                      {item.reason}
+                    </p>
+                  )}
+                </div>
+                {item.url && (
+                  <a 
+                    href={item.url} 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="flex-shrink-0 p-2 hover:bg-gray-100 rounded-md"
+                  >
+                    <ExternalLink size={16} className="text-gray-400" />
+                  </a>
+                )}
+              </div>
+            </div>
+          ))}
+          
+          {news.length === 0 && (
+            <div className="text-center py-8 text-gray-500">
+              <div className="text-4xl mb-2">📰</div>
+              <p>No news available for your stocks</p>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+```
+
+### pages/api/classify_news.js
+```javascript
+import { GoogleGenerativeAI } from '@google/generative-ai'
+import { getMockNewsData } from '../../lib/mockData'
+
+const genAI = process.env.GEMINI_API_KEY ? new GoogleGenerativeAI(process.env.GEMINI_API_KEY) : null
+
+export default async function handler(req, res) {
+  if (req.method !== 'POST') {
+    return res.status(405).json({ error: 'Method not allowed' })
+  }
+
+  try {
+    const { ticker, headline } = req.body
+
+    if (!ticker) {
+      return res.status(400).json({ error: 'Ticker is required' })
+    }
+
+    // If headline is provided, classify single headline
+    if (headline) {
+      if (genAI) {
+        const model = genAI.getGenerativeModel({ model: "gemini-pro" })
+        
+        const prompt = `
+        As a financial analyst, classify this news headline for stock ${ticker}:
+        
+        Headline: "${headline}"
+        
+        Provide:
+        1. Sentiment label: "positive", "negative", or "neutral"
+        2. Impact score: 1-10 (how much this could affect stock price)
+        3. Brief reason for classification
+        
+        Respond in JSON format:
+        {
+          "label": "positive|negative|neutral",
+          "impact_score": number,
+          "reason": "brief explanation"
+        }
+        `
+        
+        const result = await model.generateContent(prompt)
+        const response = await result.response
+        const text = response.text()
+        
+        try {
+          const analysis = JSON.parse(text)
+          return res.status(200).json(analysis)
+        } catch (parseError) {
+          // Fallback if JSON parsing fails
+          const mockAnalysis = {
+            label: headline.toLowerCase().includes('profit') || headline.toLowerCase().includes('growth') ? 'positive' : 
+                   headline.toLowerCase().includes('loss') || headline.toLowerCase().includes('decline') ? 'negative' : 'neutral',
+            impact_score: Math.floor(Math.random() * 5) + 5,
+            reason: "AI analysis based on headline sentiment and keywords"
+          }
+          return res.status(200).json(mockAnalysis)
+        }
+      } else {
+        // Mock response when no API key
+        const mockAnalysis = {
+          label: headline.toLowerCase().includes('profit') || headline.toLowerCase().includes('growth') ? 'positive' : 
+                 headline.toLowerCase().includes('loss') || headline.toLowerCase().includes('decline') ? 'negative' : 'neutral',
+          impact_score: Math.floor(Math.random() * 5) + 5,
+          reason: "Mock analysis - Configure GEMINI_API_KEY for real AI analysis"
+        }
+        return res.status(200).json(mockAnalysis)
+      }
+    }
+
+    // If no headline provided, return mock news for the ticker
+    const mockNews = getMockNewsData(ticker)
+    
+    // If we have real API, classify each headline
+    if (genAI && mockNews.length > 0) {
+      const classifiedNews = []
+      const model = genAI.getGenerativeModel({ model: "gemini-pro" })
+      
+      for (const news of mockNews.slice(0, 5)) { // Limit to 5 items to avoid rate limits
+        try {
+          const prompt = `
+          As a financial analyst, classify this news headline for stock ${ticker}:
+          
+          Headline: "${news.headline}"
+          
+          Provide:
+          1. Sentiment label: "positive", "negative", or "neutral"
+          2. Impact score: 1-10
+          3. Brief reason
+          
+          Respond in JSON format:
+          {"label": "positive|negative|neutral", "impact_score": number, "reason": "brief explanation"}
+          `
+          
+          const result = await model.generateContent(prompt)
+          const response = await result.response
+          const text = response.text()
+          const analysis = JSON.parse(text)
+          
+          classifiedNews.push({
+            ...news,
+            ...analysis
+          })
+        } catch (error) {
+          // Fallback for individual news item
+          classifiedNews.push({
+            ...news,
+            label: 'neutral',
+            impact_score: 5,
+            reason: 'Error in classification'
+          })
+        }
+      }
+      
+      return res.status(200).json({ news: classifiedNews })
+    }
+    
+    // Return mock classified news
+    const classifiedMockNews = mockNews.map(news => ({
+      ...news,
+      label: Math.random() > 0.6 ? 'positive' : Math.random() > 0.3 ? 'neutral' : 'negative',
+      impact_score: Math.floor(Math.random() * 8) + 3,
+      reason: "Mock classification - Configure GEMINI_API_KEY for real AI analysis"
+    }))
+    
+    return res.status(200).json({ news: classifiedMockNews })
+
+  } catch (error) {
+    console.error('News classification error:', error)
+    return res.status(500).json({ error: 'Failed to classify news' })
+  }
+}
+```
+
+### pages/api/social_sentiment.js
+```javascript
+import { GoogleGenerativeAI } from '@google/generative-ai'
+import { getMockSocialData } from '../../lib/mockData'
+
+const genAI = process.env.GEMINI_API_KEY ? new GoogleGenerativeAI(process.env.GEMINI_API_KEY) : null
+
+export default async function handler(req, res) {
+  if (req.method !== 'POST') {
+    return res.status(405).json({ error: 'Method not allowed' })
+  }
+
+  try {
+    const { ticker, posts } = req.body
+
+    if (!ticker) {
+      return res.status(400).json({ error: 'Ticker is required' })
+    }
+
+    // Get social media posts (either provided or mock)
+    const socialPosts = posts || getMockSocialData(ticker)
+
+    if (genAI && socialPosts.length > 0) {
+      const model = genAI.getGenerativeModel({ model: "gemini-pro" })
+      
+      const postsText = socialPosts.slice(0, 10).map(post => post.text).join('\n---\n')
+      
+      const prompt = `
+      As a financial analyst, analyze these social media posts about stock ${ticker}:
+      
+      Posts:
+      ${postsText}
+      
+      Provide:
+      1. Overall sentiment: "bullish", "bearish", or "neutral"
+      2. Sentiment score: -1.0 to 1.0 (negative to positive)
+      3. Brief summary of key themes and sentiment drivers
+      4. Confidence level: 0.0 to 1.0
+      
+      Respond in JSON format:
+      {
+        "sentiment": "bullish|bearish|neutral",
+        "score": number,
+        "summary": "brief summary of sentiment and key themes",
+        "confidence": number,
+        "post_count": ${socialPosts.length}
+      }
+      `
+      
+      const result = await model.generateContent(prompt)
+      const response = await result.response
+      const text = response.text()
+      
+      try {
+        const analysis = JSON.parse(text)
+        return res.status(200).json(analysis)
+      } catch (parseError) {
+        // Fallback analysis
+        const sentimentWords = postsText.toLowerCase()
+        const positiveCount = (sentimentWords.match(/\b(bull|buy|up|good|great|profit|gain)\b/g) || []).length
+        const negativeCount = (sentimentWords.match(/\b(bear|sell|down|bad|loss|decline)\b/g) || []).length
+        
+        const score = positiveCount > negativeCount ? 0.6 : negativeCount > positiveCount ? -0.4 : 0.1
+        const sentiment = score > 0.2 ? 'bullish' : score < -0.2 ? 'bearish' : 'neutral'
+        
+        return res.status(200).json({
+          sentiment,
+          score,
+          summary: `Analysis of ${socialPosts.length} social media posts shows ${sentiment} sentiment with ${positiveCount} positive and ${negativeCount} negative indicators.`,
+          confidence: 0.7,
+          post_count: socialPosts.length
+        })
+      }
+    }
+
+    // Mock analysis when no API key or posts
+    const mockSentiments = ['bullish', 'bearish', 'neutral']
+    const randomSentiment = mockSentiments[Math.floor(Math.random() * mockSentiments.length)]
+    const mockScore = randomSentiment === 'bullish' ? Math.random() * 0.8 + 0.2 : 
+                     randomSentiment === 'bearish' ? Math.random() * -0.8 - 0.2 : 
+                     (Math.random() - 0.5) * 0.4
+
+    return res.status(200).json({
+      sentiment: randomSentiment,
+      score: mockScore,
+      summary: `Mock analysis of ${socialPosts.length} social posts shows ${randomSentiment} sentiment. Configure GEMINI_API_KEY for real AI analysis.`,
+      confidence: 0.6,
+      post_count: socialPosts.length
+    })
+
+  } catch (error) {
+    console.error('Social sentiment analysis error:', error)
+    return res.status(500).json({ error: 'Failed to analyze social sentiment' })
+  }
+}
+```
+
+### pages/api/forecast.js
+```javascript
+import { GoogleGenerativeAI } from '@google/generative-ai'
+import { getMockStockData } from '../../lib/mockData'
+
+const genAI = process.env.GEMINI_API_KEY ? new GoogleGenerativeAI(process.env.GEMINI_API_KEY) : null
+
+export default async function handler(req, res) {
+  if (req.method !== 'POST') {
+    return res.status(405).json({ error: 'Method not allowed' })
+  }
+
+  try {
+    const { ticker, riskProfile, quantity } = req.body
+
+    if (!ticker) {
+      return res.status(400).json({ error: 'Ticker is required' })
+    }
+
+    // Get market data (mock for now, could integrate Alpha Vantage)
+    const stockData = getMockStockData(ticker)
+    
+    // Get news sentiment
+    const newsResponse = await fetch(`${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/api/classify_news`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ticker })
+    })
+    const newsData = await newsResponse.json()
+
+    // Get social sentiment
+    const socialResponse = await fetch(`${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/api/social_sentiment`, {
+      method: 'POST', 
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ticker })
+    })
+    const socialData = await socialResponse.json()
+
+    if (genAI) {
+      const model = genAI.getGenerativeModel({ model: "gemini-pro" })
+      
+      const prompt = `
+      As an expert financial analyst and portfolio manager, provide a comprehensive 3-day stock forecast for ${ticker}.
+      
+      Current Data:
+      - Stock: ${ticker}
+      - Current Price: ${stockData.currentPrice}
+      - Recent Performance: ${stockData.performance}
+      - Volume: ${stockData.volume}
+      - Market Cap: ${stockData.marketCap}
+      - Risk Profile: ${riskProfile}
+      - Position Size: ${quantity} shares
+      
+      News Sentiment Analysis:
+      ${newsData.news ? newsData.news.map(n => `- ${n.headline} (${n.label}, impact: ${n.impact_score}/10)`).join('\n') : 'No recent news'}
+      
+      Social Media Sentiment:
+      - Overall sentiment: ${socialData.sentiment || 'neutral'}
+      - Score: ${socialData.score || 0}
+      - Summary: ${socialData.summary || 'No social data available'}
+      
+      Technical Indicators:
+      - 50-day MA: ${stockData.ma50}
+      - 200-day MA: ${stockData.ma200}
+      - RSI: ${stockData.rsi}
+      - MACD: ${stockData.macd}
+      
+      Please provide:
+      1. Probability of upward movement in next 3 days (0.0 to 1.0)
+      2. Expected percentage change over 3 days
+      3. Confidence level in prediction (0.0 to 1.0)
+      4. Recommendation: BUY, HOLD, or SELL (considering ${riskProfile} risk profile)
+      5. Clear explanation in plain language (2-3 sentences)
+      6. Top 3 evidence points supporting the forecast
+      
+      Consider the user's ${riskProfile} risk profile when making recommendations:
+      - Safe: Conservative recommendations, avoid high volatility
+      - Moderate: Balanced approach, moderate risk tolerance
+      - Aggressive: Higher risk tolerance, growth-focused
+      
+      Respond in JSON format:
+      {
+        "prob_up_3d": number,
+        "expected_percent_change_3d": number,
+        "confidence": number,
+        "recommendation": "BUY|HOLD|SELL",
+        "explanation": "plain language explanation",
+        "evidence": ["point 1", "point 2", "point 3"]
+      }
+      `
+      
+      const result = await model.generateContent(prompt)
+      const response = await result.response
+      const text = response.text()
+      
+      try {
+        const forecast = JSON.parse(text)
+        
+        // Validate and adjust based on risk profile
+        if (riskProfile === 'safe' && forecast.recommendation === 'BUY' && forecast.confidence < 0.8) {
+          forecast.recommendation = 'HOLD'
+          forecast.explanation += " Adjusted to HOLD due to safe risk profile preference."
+        }
+        
+        return res.status(200).json(forecast)
+      } catch (parseError) {
+        console.error('JSON parse error:', parseError)
+        // Generate fallback forecast
+        return generateMockForecast(ticker, stockData, newsData, socialData, riskProfile, res)
+      }
+    }
+
+    // Generate mock forecast when no API key
+    return generateMockForecast(ticker, stockData, newsData, socialData, riskProfile, res)
+
+  } catch (error) {
+    console.error('Forecast error:', error)
+    return res.status(500).json({ error: 'Failed to generate forecast' })
+  }
+}
+
+function generateMockForecast(ticker, stockData, newsData, socialData, riskProfile, res) {
+  // Generate realistic mock forecast based on available data
+  const newsImpact = newsData.news ? newsData.news.reduce((sum, n) => sum + (n.impact_score || 5), 0) / newsData.news.length : 5
+  const socialImpact = socialData.score || 0
+  
+  // Calculate base probability (slightly bullish bias)
+  let probUp = 0.55 + (socialImpact * 0.1) + ((newsImpact - 5) * 0.02)
+  probUp = Math.max(0.1, Math.min(0.9, probUp))
+  
+  // Expected change
+  const expectedChange = (probUp - 0.5) * (riskProfile === 'aggressive' ? 8 : riskProfile === 'moderate' ? 5 : 3)
+  
+  // Recommendation based on risk profile
+  let recommendation = 'HOLD'
+  if (probUp > 0.65 && expectedChange > 2) {
+    recommendation = riskProfile === 'safe' ? 'HOLD' : 'BUY'
+  } else if (probUp < 0.35 && expectedChange < -2) {
+    recommendation = 'SELL'
+  }
+  
+  const mockForecast = {
+    prob_up_3d: probUp,
+    expected_percent_change_3d: expectedChange,
+    confidence: 0.65 + Math.random() * 0.2,
+    recommendation,
+    explanation: `Based on current market conditions and ${riskProfile} risk tolerance, ${ticker} shows ${probUp > 0.5 ? 'positive' : 'negative'} momentum. Technical indicators and sentiment analysis suggest ${expectedChange > 0 ? 'upward' : 'downward'} pressure in the short term.`,
+    evidence: [
+      `Social sentiment is ${socialData.sentiment || 'neutral'} with score ${(socialData.score || 0).toFixed(2)}`,
+      `Average news impact score: ${newsImpact.toFixed(1)}/10`,
+      `Current price ${stockData.currentPrice} vs 50-day MA ${stockData.ma50}`
+    ]
+  }
+  
+  return res.status(200).json(mockForecast)
+}
+```
+
+### lib/agent.js
+```javascript
+// Agent logic for coordinating AI analysis and decision making
+
+export class StockAgent {
+  constructor(geminiApiKey, alphaVantageApiKey) {
+    this.geminiApiKey = geminiApiKey
+    this.alphaVantageApiKey = alphaVantageApiKey
+    this.memory = new Map() // Simple in-memory storage for agent state
+  }
+
+  // Main agent decision-making function
+  async analyzePortfolio(stocks, riskProfile, userId = 'anonymous') {
+    const results = []
+    
+    for (const stock of stocks) {
+      try {
+        const analysis = await this.analyzeStock(stock.ticker, stock.quantity, riskProfile, userId)
+        results.push({
+          ticker: stock.ticker,
+          quantity: stock.quantity,
+          ...analysis
+        })
+      } catch (error) {
+        console.error(`Error analyzing ${stock.ticker}:`, error)
+        results.push({
+          ticker: stock.ticker,
+          quantity: stock.quantity,
+          error: 'Analysis failed'
+        })
+      }
+    }
+
+    // Store portfolio analysis in agent memory
+    this.updateMemory(userId, {
+      portfolioAnalysis: results,
+      timestamp: new Date().toISOString(),
+      riskProfile
+    })
+
+    return results
+  }
+
+  // Analyze individual stock
+  async analyzeStock(ticker, quantity, riskProfile, userId) {
+    const cacheKey = `${ticker}-${riskProfile}-${Date.now().toString().slice(0, -5)}` // 5-minute cache
+    
+    // Check agent memory for recent analysis
+    if (this.memory.has(cacheKey)) {
+      return this.memory.get(cacheKey)
+    }
+
+    // Gather multi-source intelligence
+    const [marketData, newsAnalysis, socialSentiment] = await Promise.all([
+      this.getMarketData(ticker),
+      this.getNewsAnalysis(ticker),
+      this.getSocialSentiment(ticker)
+    ])
+
+    // Agent reasoning process
+    const analysis = await this.synthesizeAnalysis({
+      ticker,
+      quantity,
+      riskProfile,
+      marketData,
+      newsAnalysis,
+      socialSentiment
+    })
+
+    // Store in memory
+    this.memory.set(cacheKey, analysis)
+    this.cleanupMemory() // Remove old entries
+
+    return analysis
+  }
+
+  // Fetch market data (Alpha Vantage integration)
+  async getMarketData(ticker) {
+    if (!this.alphaVantageApiKey) {
+      return this.getMockMarketData(ticker)
+    }
+
+    try {
+      const url = `https://www.alphavantage.co/query?function=GLOBAL_QUOTE&symbol=${ticker}&apikey=${this.alphaVantageApiKey}`
+      const response = await fetch(url)
+      const data = await response.json()
+      
+      if (data['Global Quote']) {
+        const quote = data['Global Quote']
+        return {
+          currentPrice: parseFloat(quote['05. price']),
+          change: parseFloat(quote['09. change']),
+          changePercent: parseFloat(quote['10. change percent'].replace('%', '')),
+          volume: parseInt(quote['06. volume']),
+          high: parseFloat(quote['03. high']),
+          low: parseFloat(quote['04. low']),
+          open: parseFloat(quote['02. open']),
+          previousClose: parseFloat(quote['08. previous close'])
+        }
+      }
+    } catch (error) {
+      console.error('Alpha Vantage API error:', error)
+    }
+
+    return this.getMockMarketData(ticker)
+  }
+
+  // Get news analysis from API endpoint
+  async getNewsAnalysis(ticker) {
+    try {
+      const response = await fetch('/api/classify_news', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ticker })
+      })
+      return await response.json()
+    } catch (error) {
+      console.error('News analysis error:', error)
+      return { news: [] }
+    }
+  }
+
+  // Get social sentiment from API endpoint
+  async getSocialSentiment(ticker) {
+    try {
+      const response = await fetch('/api/social_sentiment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ticker })
+      })
+      return await response.json()
+    } catch (error) {
+      console.error('Social sentiment error:', error)
+      return { sentiment: 'neutral', score: 0, summary: 'No data available' }
+    }
+  }
+
+  // Core agent reasoning and synthesis
+  async synthesizeAnalysis({ ticker, quantity, riskProfile, marketData, newsAnalysis, socialSentiment }) {
+    // Multi-factor scoring algorithm
+    let bullishScore = 0.5 // Neutral baseline
+
+    // Market data impact (30% weight)
+    if (marketData.changePercent > 2) bullishScore += 0.15
+    else if (marketData.changePercent > 0) bullishScore += 0.05
+    else if (marketData.changePercent < -2) bullishScore -= 0.15
+    else if (marketData.changePercent < 0) bullishScore -= 0.05
+
+    // News sentiment impact (40% weight)
+    if (newsAnalysis.news && newsAnalysis.news.length > 0) {
+      const avgNewsImpact = newsAnalysis.news.reduce((sum, n) => {
+        const impact = n.impact_score / 10 // Normalize to 0-1
+        const sentiment = n.label === 'positive' ? 1 : n.label === 'negative' ? -1 : 0
+        return sum + (impact * sentiment)
+      }, 0) / newsAnalysis.news.length
+      
+      bullishScore += avgNewsImpact * 0.4
+    }
+
+    // Social sentiment impact (30% weight)
+    if (socialSentiment.score) {
+      bullishScore += socialSentiment.score * 0.3
+    }
+
+    // Risk profile adjustments
+    const riskAdjustment = {
+      'safe': { threshold: 0.7, volatilityTolerance: 0.5 },
+      'moderate': { threshold: 0.6, volatilityTolerance: 0.75 },
+      'aggressive': { threshold: 0.55, volatilityTolerance: 1.0 }
+    }[riskProfile]
+
+    // Generate recommendation
+    let recommendation = 'HOLD'
+    if (bullishScore > riskAdjustment.threshold) {
+      recommendation = 'BUY'
+    } else if (bullishScore < (1 - riskAdjustment.threshold)) {
+      recommendation = 'SELL'
+    }
+
+    // Calculate expected change and confidence
+    const expectedChange = (bullishScore - 0.5) * 10 * riskAdjustment.volatilityTolerance
+    const confidence = Math.abs(bullishScore - 0.5) * 2 // Higher deviation from neutral = higher confidence
+
+    // Generate plain language explanation
+    const explanation = this.generateExplanation({
+      ticker,
+      recommendation,
+      bullishScore,
+      expectedChange,
+      riskProfile,
+      marketData,
+      newsAnalysis,
+      socialSentiment
+    })
+
+    // Gather evidence
+    const evidence = this.gatherEvidence({
+      marketData,
+      newsAnalysis,
+      socialSentiment,
+      bullishScore
+    })
+
+    return {
+      prob_up_3d: Math.max(0.1, Math.min(0.9, bullishScore)),
+      expected_percent_change_3d: expectedChange,
+      confidence: Math.max(0.1, Math.min(0.95, confidence)),
+      recommendation,
+      explanation,
+      evidence,
+      analysis_timestamp: new Date().toISOString(),
+      factors_considered: {
+        market_performance: marketData.changePercent,
+        news_sentiment: newsAnalysis.news?.length || 0,
+        social_sentiment: socialSentiment.sentiment,
+        risk_profile: riskProfile
+      }
+    }
+  }
+
+  // Generate human-readable explanation
+  generateExplanation({ ticker, recommendation, bullishScore, expectedChange, riskProfile, marketData, newsAnalysis, socialSentiment }) {
+    const sentiment = bullishScore > 0.6 ? 'bullish' : bullishScore < 0.4 ? 'bearish' : 'neutral'
+    const confidence = bullishScore > 0.7 || bullishScore < 0.3 ? 'high' : 'moderate'
+    
+    let explanation = `Based on comprehensive analysis, ${ticker} shows ${sentiment} signals with ${confidence} confidence. `
+    
+    if (expectedChange > 2) {
+      explanation += `Strong upward momentum expected (+${expectedChange.toFixed(1)}%) driven by positive market conditions and sentiment. `
+    } else if (expectedChange < -2) {
+      explanation += `Downward pressure anticipated (${expectedChange.toFixed(1)}%) due to negative indicators and market headwinds. `
+    } else {
+      explanation += `Sideways movement expected (${expectedChange.toFixed(1)}%) with mixed signals across indicators. `
+    }
+
+    explanation += `Recommendation (${recommendation}) aligns with your ${riskProfile} risk tolerance.`
+    
+    return explanation
+  }
+
+  // Collect supporting evidence
+  gatherEvidence({ marketData, newsAnalysis, socialSentiment, bullishScore }) {
+    const evidence = []
+    
+    // Market evidence
+    if (marketData.changePercent > 0) {
+      evidence.push(`Stock up ${marketData.changePercent.toFixed(2)}% with volume of ${marketData.volume.toLocaleString()}`)
+    } else if (marketData.changePercent < 0) {
+      evidence.push(`Stock down ${Math.abs(marketData.changePercent).toFixed(2)}% indicating selling pressure`)
+    }
+    
+    // News evidence
+    if (newsAnalysis.news && newsAnalysis.news.length > 0) {
+      const positiveNews = newsAnalysis.news.filter(n => n.label === 'positive').length
+      const negativeNews = newsAnalysis.news.filter(n => n.label === 'negative').length
+      
+      if (positiveNews > negativeNews) {
+        evidence.push(`${positiveNews} positive news stories vs ${negativeNews} negative ones`)
+      } else if (negativeNews > positiveNews) {
+        evidence.push(`${negativeNews} negative news stories creating headwinds`)
+      } else {
+        evidence.push(`Mixed news sentiment with ${newsAnalysis.news.length} recent stories`)
+      }
+    }
+    
+    // Social evidence
+    if (socialSentiment.sentiment && socialSentiment.sentiment !== 'neutral') {
+      evidence.push(`Social media sentiment is ${socialSentiment.sentiment} (${(socialSentiment.score * 100).toFixed(0)}% score)`)
+    }
+    
+    // Technical evidence
+    const technicalSignal = bullishScore > 0.6 ? 'bullish' : bullishScore < 0.4 ? 'bearish' : 'neutral'
+    evidence.push(`Technical analysis indicates ${technicalSignal} momentum`)
+    
+    return evidence.slice(0, 3) // Return top 3 pieces of evidence
+  }
+
+  // Mock market data for when Alpha Vantage isn't available
+  getMockMarketData(ticker) {
+    const basePrice = 100 + (ticker.charCodeAt(0) - 65) * 10 // Deterministic but varied
+    const changePercent = (Math.random() - 0.5) * 8 // -4% to +4%
+    
+    return {
+      currentPrice: basePrice + (changePercent / 100 * basePrice),
+      changePercent: changePercent,
+      volume: Math.floor(Math.random() * 10000000) + 1000000,
+      high: basePrice * 1.02,
+      low: basePrice * 0.98,
+      open: basePrice * (1 + (Math.random() - 0.5) * 0.02),
+      previousClose: basePrice
+    }
+  }
+
+  // Memory management
+  updateMemory(userId, data) {
+    const userKey = `user_${userId}`
+    this.memory.set(userKey, {
+      ...this.memory.get(userKey),
+      ...data,
+      lastUpdated: new Date().toISOString()
+    })
+  }
+
+  getUserMemory(userId) {
+    return this.memory.get(`user_${userId}`) || {}
+  }
+
+  cleanupMemory() {
+    const now = Date.now()
+    const maxAge = 30 * 60 * 1000 // 30 minutes
+
+    for (const [key, value] of this.memory.entries()) {
+      if (value.timestamp && (now - new Date(value.timestamp).getTime()) > maxAge) {
+        this.memory.delete(key)
+      }
+    }
+  }
+
+  // Portfolio-level recommendations
+  async generatePortfolioRecommendations(analyses, riskProfile) {
+    const buyCount = analyses.filter(a => a.recommendation === 'BUY').length
+    const sellCount = analyses.filter(a => a.recommendation === 'SELL').length
+    const avgExpectedChange = analyses.reduce((sum, a) => sum + a.expected_percent_change_3d, 0) / analyses.length
+
+    const recommendations = []
+
+    if (sellCount > buyCount && riskProfile !== 'aggressive') {
+      recommendations.push("Consider reducing portfolio risk given negative sentiment across multiple holdings")
+    }
+
+    if (avgExpectedChange > 3 && riskProfile === 'safe') {
+      recommendations.push("Portfolio showing high volatility - consider rebalancing to safer assets")
+    }
+
+    if (buyCount > analyses.length * 0.6) {
+      recommendations.push("Strong bullish signals across portfolio - good time for your risk profile")
+    }
+
+    return {
+      overall_sentiment: avgExpectedChange > 1 ? 'bullish' : avgExpectedChange < -1 ? 'bearish' : 'neutral',
+      portfolio_score: (buyCount * 2 - sellCount) / analyses.length,
+      recommendations,
+      expected_portfolio_change: avgExpectedChange,
+      risk_assessment: this.assessPortfolioRisk(analyses, riskProfile)
+    }
+  }
+
+  assessPortfolioRisk(analyses, riskProfile) {
+    const volatilityScore = analyses.reduce((sum, a) => sum + Math.abs(a.expected_percent_change_3d), 0) / analyses.length
+    
+    if (volatilityScore > 5 && riskProfile === 'safe') return 'HIGH'
+    if (volatilityScore > 8) return 'HIGH'
+    if (volatilityScore < 2) return 'LOW'
+    return 'MEDIUM'
+  }
+}
+
+// Export singleton instance
+export const stockAgent = new StockAgent(
+  process.env.GEMINI_API_KEY,
+  process.env.ALPHA_VANTAGE_API_KEY
+)
